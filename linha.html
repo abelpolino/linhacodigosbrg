@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Linha de Produto</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: auto; background-color: #f4f4f4; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover { background-color: #0056b3; }
+        
+        /* Estilos para o histórico */
+        #historico-container {
+            margin-top: 20px;
+        }
+        #lista-resultado {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 10px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: monospace;
+        }
+        /* Cada item da lista */
+        #lista-resultado li {
+            background-color: #fff;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-bottom: 5px;
+            border-radius: 3px;
+        }
+        /* Remove a borda do último item */
+        #lista-resultado li:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        #contador {
+            font-size: 0.9em;
+            font-weight: normal;
+            background-color: #6c757d;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Gerador de Linha de Produto</h1>
+
+    <div class="form-group">
+        <label for="id">ID:</label>
+        <input type="number" id="id" placeholder="Ex: 71 (identificador único)">
+    </div>
+
+    <div class="form-group">
+        <label for="position">Posição:</label>
+        <input type="number" id="position" placeholder="Ex: 1 (ordem de exibição)">
+    </div>
+
+    <div class="form-group">
+        <label for="title">Título:</label>
+        <input type="text" id="title" placeholder="Ex: Kit PROMOCIONAL">
+    </div>
+
+    <div class="form-group">
+        <label for="description">Descrição:</label>
+        <textarea id="description" rows="3" placeholder="Ex: Todos os jogos do site por apenas R$29,90..."></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="price">Preço (apenas números):</label>
+        <input type="text" id="price" placeholder="Ex: 29,90">
+    </div>
+
+    <div class="form-group">
+        <label for="hotmartLink">Link da Hotmart:</label>
+        <input type="text" id="hotmartLink" placeholder="https://pay.hotmart.com/...">
+    </div>
+
+    <div class="form-group">
+        <label for="imageCapa">URL da Imagem de Capa:</label>
+        <input type="text" id="imageCapa" placeholder="https://link-da-imagem-principal.png">
+    </div>
+
+    <div class="form-group">
+        <label for="imageInterna">URL da Imagem Interna:</label>
+        <input type="text" id="imageInterna" placeholder="https://link-da-imagem-secundaria.png">
+    </div>
+
+    <button onclick="gerarCodigo()">Gerar Código</button>
+
+    <div id="historico-container">
+        <h2>
+            Histórico de Linhas Geradas 
+            <span id="contador">0</span>
+        </h2>
+        <ul id="lista-resultado">
+            </ul>
+    </div>
+
+    <script>
+        // Variável para contar os itens
+        let itemCount = 0;
+
+        function gerarCodigo() {
+            const id = document.getElementById('id').value;
+            const position = document.getElementById('id').value; // <--- ATENÇÃO: Corrigi isso, estava 'position'
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const hotmartLink = document.getElementById('hotmartLink').value;
+            
+            // Corrigindo um bug: lendo o 'position' do campo 'position'
+            const positionValue = document.getElementById('position').value;
+
+            const priceInput = document.getElementById('price').value;
+            const price = `R$ ${priceInput}`;
+
+            const imageCapa = document.getElementById('imageCapa').value.trim();
+            const imageInterna = document.getElementById('imageInterna').value.trim();
+            
+            const imagesList = [];
+            if (imageCapa) {
+                imagesList.push(`'${imageCapa}'`);
+            }
+            if (imageInterna) {
+                imagesList.push(`'${imageInterna}'`);
+            }
+            const imagesArrayContent = imagesList.join(', ');
+
+            // Usei a 'positionValue' corrigida aqui
+            const resultadoFinal = `{ id: ${id}, position: ${positionValue}, images: [${imagesArrayContent}], title: '${title}', description: '${description}', price: '${price}', hotmartLink: '${hotmartLink}' },`;
+
+            // --- Lógica para adicionar ao histórico ---
+
+            // 1. Pega a referência da lista no HTML
+            const listaResultados = document.getElementById('lista-resultado');
+
+            // 2. Cria um novo elemento de item de lista (<li>)
+            const novoItem = document.createElement('li');
+            
+            // 3. Define o texto do novo item como o código gerado
+            novoItem.textContent = resultadoFinal;
+
+            // 4. Adiciona o novo item no *início* da lista
+            listaResultados.prepend(novoItem);
+
+            // 5. Atualiza o contador
+            itemCount++;
+            document.getElementById('contador').textContent = itemCount;
+        }
+    </script>
+
+</body>
+</html>
